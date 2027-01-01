@@ -5,7 +5,7 @@ import { cn } from "../lib/utils";
 export function SpotlightCard({
   children,
   className = "",
-  glowColor = "rgba(215, 255, 0, 0.15)", // Default to the #D7FF00 brand color
+  glowColor = "rgba(255, 42, 42, 0.14)",
 }: {
   children: React.ReactNode;
   className?: string;
@@ -52,7 +52,7 @@ export function SpotlightCard({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "relative overflow-hidden rounded border border-white/10 bg-[#0d1012] transition-colors duration-500 hover:border-[#D7FF00]/50",
+        "relative overflow-hidden rounded border border-white/10 bg-[#111114] transition-colors duration-500 hover:border-[#FF2A2A]/50",
         className
       )}
     >

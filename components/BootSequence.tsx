@@ -25,40 +25,15 @@ const corruptionLines = [
   "> extracting core telemetry...",
   "> system override engaged."
 ];
-
-const GlitchBlocks = () => {
-  // Generate heavy databending blocks
-  const blocks = Array.from({ length: 80 }).map((_, i) => {
-    const top = Math.random() * 100;
-    const left = Math.random() * 100;
-    const width = Math.random() * 40 + 2;
-    const height = Math.random() * 15 + 1;
-    const colors = ['bg-red-500', 'bg-blue-600', 'bg-green-500', 'bg-fuchsia-500', 'bg-cyan-400', 'bg-white', 'bg-yellow-400', 'bg-black'];
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    const animDuration = Math.random() * 0.2 + 0.05;
-
-    return (
-      <motion.div
-        key={i}
-        className={`absolute ${color} mix-blend-difference z-[60]`}
-        style={{ top: `${top}%`, left: `${left}%`, width: `${width}%`, height: `${height}%` }}
-        animate={{ opacity: [0, 1, 0.5, 1, 0], x: [0, Math.random() * 60 - 30, 0] }}
-        transition={{ duration: animDuration, repeat: Infinity, repeatType: "mirror" }}
-      />
-    );
-  });
-  return <div className="absolute inset-0 pointer-events-none overflow-hidden">{blocks}</div>;
-};
-
 export function BootSequence({ onComplete }: { onComplete: () => void }) {
   const [phase, setPhase] = useState<'bios' | 'corruption' | 'download' | 'scramble' | 'input' | 'glitch' | 'done'>('bios');
   const [biosIndex, setBiosIndex] = useState(0);
   const [corruptionIndex, setCorruptionIndex] = useState(0);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [inputText, setInputText] = useState('');
-  
+
   // Scramble state
-  const targetText = 'Print("HelloWorld!")';
+  const targetText = 'Print ("Hello World!")';
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+{}|:<>?~Ψ§ĦÐ╬╗ΩΔ█∑█Σ╬∂Ω';
   const [scrambleDisplay, setScrambleDisplay] = useState(Array(targetText.length).fill(' '));
   const [lockedIndices, setLockedIndices] = useState<Set<number>>(new Set());
@@ -75,7 +50,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
           }
           return prev + 1;
         });
-      }, 100); 
+      }, 100);
       return () => clearInterval(interval);
     }
 
@@ -114,9 +89,9 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
     if (phase === 'scramble') {
       let currentLocked = new Set<number>();
       let lockIndex = 0;
-      
+
       const scrambleInterval = setInterval(() => {
-        setScrambleDisplay(prev => 
+        setScrambleDisplay(prev =>
           prev.map((_, i) => {
             if (currentLocked.has(i)) return targetText[i];
             return chars[Math.floor(Math.random() * chars.length)];
@@ -128,7 +103,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
         if (lockIndex >= targetText.length) {
           clearInterval(scrambleInterval);
           clearInterval(lockInterval);
-          setTimeout(() => setPhase('input'), 500); 
+          setTimeout(() => setPhase('input'), 500);
           return;
         }
         currentLocked.add(lockIndex);
@@ -145,6 +120,10 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
     // Phase 4: Input
     if (phase === 'input') {
       const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onComplete();
+          return;
+        }
         if (e.key === 'Backspace') {
           setInputText(prev => prev.slice(0, -1));
         } else if (e.key.length === 1) {
@@ -159,7 +138,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
     if (phase === 'glitch') {
       setTimeout(() => {
         setPhase('done');
-      }, 1300); // 1.3s glitch duration
+      }, 1000); // 1s glitch duration
     }
 
     // Phase 6: Done (Fade Out)
@@ -185,12 +164,18 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
   const isGlitching = phase === 'glitch';
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'done' ? 0 : 1 }}
       transition={{ duration: 0.5 }}
-      className="fixed inset-0 z-[100] bg-[#050505] flex flex-col p-6 sm:p-12 pb-16 sm:pb-24 font-mono text-xs sm:text-sm overflow-hidden pointer-events-none"
+      className="fixed inset-0 z-[100] bg-[#050505] flex flex-col p-6 sm:p-12 pb-16 sm:pb-24 font-mono text-xs sm:text-sm overflow-hidden"
     >
+      <button
+        onClick={onComplete}
+        className="fixed top-5 right-5 z-[120] px-3 py-1.5 bg-[#111416] border border-white/20 hover:border-[#D7FF00] text-white/70 hover:text-[#D7FF00] font-mono text-[10px] uppercase tracking-widest transition-colors rounded"
+      >
+        SKIP BOOT [ESC]
+      </button>
       <motion.div
         animate={isGlitching ? {
           x: [0, -25, 25, -15, 15, -35, 35, 0, -10, 10, 0],
@@ -222,7 +207,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
         {/* Terminal/Hacking Phase - Top Left aligned, Green/Red text */}
         {phase !== 'bios' && (
           <div className="flex-grow flex flex-col justify-start w-full space-y-2 text-[#D7FF00]">
-            
+
             {/* Phase 1 Render */}
             {(phase === 'corruption' || phase === 'download' || phase === 'scramble' || phase === 'input' || phase === 'glitch') && (
               <div className="space-y-1 opacity-70">
@@ -246,8 +231,8 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
                 <div className="text-white text-base sm:text-lg lg:text-xl font-bold tracking-widest flex">
                   <span className="text-[#D7FF00] mr-3">&gt;</span>
                   {scrambleDisplay.map((char, i) => (
-                    <span 
-                      key={i} 
+                    <span
+                      key={i}
                       className={lockedIndices.has(i) ? 'text-white' : 'text-[#D7FF00] opacity-80'}
                     >
                       {char}
@@ -274,16 +259,13 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
           </div>
         )}
 
-        {/* Heavy Glitch Block Overlay */}
-        {isGlitching && <GlitchBlocks />}
-
-        {/* Glitch Tearing Overlay effects */}
+        {/* Glitch Overlay effects */}
         {isGlitching && (
           <>
             <div className="absolute inset-0 bg-white mix-blend-difference opacity-30 z-40" />
-            
+
             {/* TV Static Noise Overlay */}
-            <motion.div 
+            <motion.div
               animate={{ opacity: [0.1, 0.4, 0.1, 0.5, 0.2] }}
               transition={{ duration: 0.15, repeat: Infinity }}
               className="absolute inset-0 z-40 pointer-events-none"
@@ -294,7 +276,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
             />
 
             {/* Heavy Horizontal Tearing */}
-            <motion.div 
+            <motion.div
               animate={{
                 top: ["0%", "40%", "10%", "70%", "20%", "90%", "0%"],
                 height: ["20px", "120px", "10px", "180px", "40px", "200px", "0px"],
@@ -303,7 +285,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
               transition={{ duration: 0.35, repeat: Infinity, ease: "linear" }}
               className="absolute left-0 right-0 bg-[#D7FF00]/20 mix-blend-overlay z-50 backdrop-invert backdrop-hue-rotate-90"
             />
-            <motion.div 
+            <motion.div
               animate={{
                 top: ["80%", "20%", "60%", "30%", "10%", "50%", "100%"],
                 height: ["50px", "20px", "80px", "30px", "100px", "10px", "0px"],
@@ -315,7 +297,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
           </>
         )}
       </motion.div>
-      
+
       {/* Scanline overlay */}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,3px_100%] z-[110] opacity-20" />
     </motion.div>
