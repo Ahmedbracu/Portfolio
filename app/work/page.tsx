@@ -103,8 +103,7 @@ export default function WorkPage() {
         >
           <div>
             <div className="font-mono text-[11px] text-[#FF2A2A] uppercase tracking-[0.22em] mb-2 flex items-center gap-2">
-              <span>+02</span>
-              <span className="w-6 h-[1px] bg-[#FF2A2A]" />
+              <span>+02,</span>
               <span>PRIMARY SYSTEM SHOWCASE</span>
             </div>
             <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[1.02] tracking-tight text-[#F5F5F3]">
@@ -218,8 +217,7 @@ export default function WorkPage() {
         <FadeInSection className="mt-24 sm:mt-32 pt-16 border-t border-white/10">
           <div className="mb-10 pb-6 border-b border-white/10">
             <div className="font-mono text-[11px] text-[#22D3EE] uppercase tracking-[0.22em] mb-2 flex items-center gap-2">
-              <span>+07</span>
-              <span className="w-6 h-[1px] bg-[#22D3EE]" />
+              <span>+07,</span>
               <span>VENTURE & STARTUP INITIATIVE</span>
             </div>
             <h2 className="font-display text-4xl sm:text-6xl uppercase tracking-tight text-white">

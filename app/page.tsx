@@ -334,9 +334,8 @@ export default function HomePage() {
         className="border-t border-white/10 bg-[#08080A] py-24 sm:py-32 px-4 sm:px-6 md:px-8"
       >
         <div className="max-w-5xl mx-auto text-center">
-          <div className="font-mono text-[11px] tracking-[0.25em] text-[#FF2A2A] uppercase mb-10 flex items-center justify-center gap-3">
-            <span>+01</span>
-            <span className="w-8 h-[1px] bg-[#FF2A2A]" />
+          <div className="font-mono text-[11px] tracking-[0.25em] text-[#FF2A2A] uppercase mb-10 flex items-center justify-center gap-2">
+            <span>+01,</span>
             <span>THE APPROACH</span>
           </div>
 

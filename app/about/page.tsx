@@ -49,8 +49,7 @@ export default function AboutPage() {
           className="mb-12 pb-6 border-b border-white/10"
         >
           <div className="font-mono text-[11px] text-[#FF2A2A] uppercase tracking-[0.22em] mb-2 flex items-center gap-2">
-            <span>+04</span>
-            <span className="w-6 h-[1px] bg-[#FF2A2A]" />
+            <span>+04,</span>
             <span>ENGINEER PROFILE & PHILOSOPHY</span>
           </div>
           <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[1.02] tracking-tight text-[#F5F5F3]">

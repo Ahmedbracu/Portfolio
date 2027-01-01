@@ -24,49 +24,7 @@ const NAV_ITEMS = [
   { index: '+06', label: 'CONTACT', href: '/contact' },
 ];
 
-const MonochromeContourBackdrop = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let frame: number;
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      targetX = e.clientX / window.innerWidth - 0.5;
-      targetY = e.clientY / window.innerHeight - 0.5;
-    };
-
-    const animate = () => {
-      currentX += (targetX - currentX) * 0.04;
-      currentY += (targetY - currentY) * 0.04;
-      if (containerRef.current) {
-        containerRef.current.style.transform = `translate3d(${currentX * -24}px, ${currentY * -24}px, 0)`;
-      }
-      frame = requestAnimationFrame(animate);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    frame = requestAnimationFrame(animate);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const contourPaths = useMemo(
-    () =>
-      Array.from({ length: 9 }, (_, i) => {
-        const y = 80 + i * 95;
-        const amp = 45 + (i % 3) * 25;
-        return `M -100 ${y} Q 350 ${y - amp} 750 ${y} T 1600 ${y}`;
-      }),
-    []
-  );
-
+const AmbientBackdrop = () => {
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
       {/* Cyan-to-Crimson Duotone Ambient Halation */}
@@ -78,21 +36,6 @@ const MonochromeContourBackdrop = () => {
         className="absolute -top-20 -right-24 w-[620px] h-[620px] rounded-full opacity-[0.12] blur-[150px]"
         style={{ background: 'radial-gradient(circle, #FF2A2A 0%, transparent 70%)' }}
       />
-
-      {/* Animated Monochrome Contour Waves */}
-      <div ref={containerRef} className="absolute inset-[-40px] opacity-[0.05] will-change-transform">
-        <svg viewBox="0 0 1440 960" className="w-full h-full" preserveAspectRatio="none">
-          {contourPaths.map((d, idx) => (
-            <path
-              key={idx}
-              d={d}
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth={idx % 2 === 0 ? '1.2' : '0.6'}
-            />
-          ))}
-        </svg>
-      </div>
     </div>
   );
 };
@@ -220,7 +163,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           case 'contact':
             newHistory.push({
               type: 'sys',
-              text: 'EMAIL: ahmed.abubakar.dev@gmail.com\nBEHANCE: https://www.behance.net/ahmedabubakar16\nGITHUB: https://github.com/ahmedabubakar16',
+              text: 'EMAIL: ahmedabubakar.official@gmail.com\nBEHANCE: https://www.behance.net/ahmedabubakar16\nGITHUB: https://github.com/ahmedabubakar16',
             });
             break;
           case 'about':
@@ -259,19 +202,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#0B0B0D] text-[#F5F5F3] font-sans selection:bg-[#FF2A2A] selection:text-white relative overflow-x-hidden">
       {booting && <BootSequence onComplete={handleBootComplete} />}
-      <MonochromeContourBackdrop />
-
-      {/* Subtle Architectural Grid Overlay */}
-      {showGrid && (
-        <div
-          className="fixed inset-0 pointer-events-none z-0 opacity-[0.028]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }}
-        />
-      )}
+      <AmbientBackdrop />
 
       {/* Subtle Film Grain Surface Texture */}
       <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.08] film-grain" />

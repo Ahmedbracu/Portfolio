@@ -7,7 +7,7 @@ import { PageTransition } from '../../components/PageTransition';
 import { SpotlightCard } from '../../components/SpotlightCard';
 import { usePortfolio } from '../../components/PortfolioContext';
 
-const EMAIL = 'ahmed.abubakar.dev@gmail.com';
+const EMAIL = 'ahmedabubakar.official@gmail.com';
 
 export default function ContactPage() {
   const { playClick, playHover } = usePortfolio();
@@ -49,8 +49,7 @@ export default function ContactPage() {
           className="mb-12 pb-6 border-b border-white/10"
         >
           <div className="font-mono text-[11px] text-[#FF2A2A] uppercase tracking-[0.22em] mb-2 flex items-center gap-2">
-            <span>+06</span>
-            <span className="w-6 h-[1px] bg-[#FF2A2A]" />
+            <span>+06,</span>
             <span>INITIATE COLLABORATION</span>
           </div>
           <h1 className="font-display text-5xl sm:text-7xl md:text-8xl xl:text-9xl uppercase leading-[1.02] tracking-tight text-[#F5F5F3]">
