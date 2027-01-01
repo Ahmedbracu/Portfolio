@@ -7,7 +7,9 @@ interface ModuleNode {
   up: boolean;
   openFactor: number;
   phase: number;
-  spinSpeed: number;
+  spinDir: number;
+  currentSpin: number;
+  currentProx: number;
   perforated: boolean;
 }
 
@@ -102,7 +104,9 @@ export function KineticFacade3D() {
             up,
             openFactor: 0.6 + frac * 0.4,
             phase: r * 0.4 + c * 0.3,
-            spinSpeed: (frac > 0.5 ? 1 : -1) * (0.35 + frac * 0.45),
+            spinDir: frac > 0.5 ? 1 : -1,
+            currentSpin: 0,
+            currentProx: 0,
             perforated: frac > 0.48,
           });
         }
@@ -137,8 +141,12 @@ export function KineticFacade3D() {
       };
     };
 
+    let prevTime = performance.now();
+
     const render = (timeMs: number) => {
       const t = timeMs * 0.001;
+      const dt = Math.min(0.05, (timeMs - prevTime) * 0.001);
+      prevTime = timeMs;
 
       mouseX += (targetMouseX - mouseX) * 0.07;
       mouseY += (targetMouseY - mouseY) * 0.07;
@@ -166,28 +174,32 @@ export function KineticFacade3D() {
         }
 
         const distMouse = Math.hypot(bx - mScreenX, by - mScreenY);
-        const proximity = Math.max(0, 1 - distMouse / 320);
+        const targetProx = Math.max(0, 1 - distMouse / 220);
+        m.currentProx += (targetProx - m.currentProx) * 0.12;
+        const proximity = m.currentProx;
 
-        // Continuous 3D spin + mouse/scroll spin boost on each individual pyramid
-        const spinAngle =
-          t * m.spinSpeed +
-          m.phase +
-          (mouseX + mouseY) * 1.15 +
-          scrollY * 0.004 +
-          proximity * 1.4;
+        // Spin in place only when hovered; smoothly realign to nearest 2π when unhovered so wall stays connected
+        if (targetProx > 0.02) {
+          m.currentSpin += dt * m.spinDir * (1.8 + targetProx * 3.2);
+        } else {
+          const restAngle = Math.round(m.currentSpin / (Math.PI * 2)) * (Math.PI * 2);
+          m.currentSpin += (restAngle - m.currentSpin) * 0.1;
+        }
+
+        const spinAngle = m.currentSpin;
         const cosS = Math.cos(spinAngle);
         const sinS = Math.sin(spinAngle);
 
-        const breath = Math.sin(t * 1.1 + m.phase) * 9;
-        const apexZ = (36 + breath + proximity * 42) * m.openFactor;
+        const breath = Math.sin(t * 0.9 + m.phase + scrollY * 0.003) * 8;
+        const apexZ = (36 + breath + proximity * 45) * m.openFactor;
 
-        // Local 2D base vertices around (0,0) rotated by spinAngle
-        const rTop = m.up ? -H * 0.58 : H * 0.58;
-        const rBot = m.up ? H * 0.32 : -H * 0.32;
+        // Exact tessellating triangle base vertices so all pyramids connect edge-to-edge at rest
+        const rTop = m.up ? -H * 0.66 : H * 0.66;
+        const rBot = m.up ? H * 0.34 : -H * 0.34;
         const localBase = [
           { x: 0, y: rTop },
-          { x: SIZE * 0.46, y: rBot },
-          { x: -SIZE * 0.46, y: rBot },
+          { x: SIZE * 0.5, y: rBot },
+          { x: -SIZE * 0.5, y: rBot },
         ];
 
         const v0 = {
