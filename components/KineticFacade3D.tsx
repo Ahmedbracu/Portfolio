@@ -66,14 +66,16 @@ export function KineticFacade3D() {
     let targetScrollY = window.scrollY;
     let scrollY = window.scrollY;
 
-    const SIZE = 78;
-    const H = (SIZE * Math.sqrt(3)) / 2;
+    let SIZE = window.innerWidth < 640 ? 34 : 78;
+    let H = (SIZE * Math.sqrt(3)) / 2;
     let modules: ModuleNode[] = [];
 
     const buildGrid = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
+      SIZE = width < 640 ? 34 : 78;
+      H = (SIZE * Math.sqrt(3)) / 2;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
@@ -82,7 +84,7 @@ export function KineticFacade3D() {
       modules = [];
       const cols = Math.ceil(width / (SIZE * 0.5)) + 10;
       const rows = Math.ceil(height / H) + 10;
-      const aScale = Math.min(width, height) * 0.42;
+      const aScale = width < 640 ? width * 0.48 : Math.min(width, height) * 0.42;
 
       for (let r = -5; r < rows; r++) {
         for (let c = -5; c < cols; c++) {
@@ -191,7 +193,7 @@ export function KineticFacade3D() {
         const sinS = Math.sin(spinAngle);
 
         const breath = Math.sin(t * 0.9 + m.phase + scrollY * 0.003) * 8;
-        const apexZ = (36 + breath + proximity * 45) * m.openFactor;
+        const apexZ = (36 + breath + proximity * 45) * m.openFactor * (SIZE / 78);
 
         // Exact tessellating triangle base vertices so all pyramids connect edge-to-edge at rest
         const rTop = m.up ? -H * 0.66 : H * 0.66;
