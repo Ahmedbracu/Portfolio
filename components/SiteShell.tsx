@@ -7,9 +7,6 @@ import {
   Terminal,
   X,
   ExternalLink,
-  Volume2,
-  VolumeX,
-  Sliders,
   Home,
   ArrowUpRight,
   ArrowUp,
@@ -104,10 +101,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const {
-    soundEnabled,
-    setSoundEnabled,
     showGrid,
-    setShowGrid,
     terminalOpen,
     setTerminalOpen,
     selectedProject,
@@ -310,9 +304,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             onMouseEnter={playHover}
             className="group flex items-center space-x-2.5 text-[#F5F5F3] font-mono tracking-[0.18em] text-[11px] sm:text-xs uppercase shrink-0"
           >
-            <span className="w-7 h-7 bg-[#141418] border border-white/15 flex items-center justify-center font-bold text-[#FF2A2A] group-hover:bg-[#FF2A2A] group-hover:text-white group-hover:border-[#FF2A2A] transition-all duration-300">
-              AB
-            </span>
+            <img
+              src="/assets/Nav Thumbnail/CODe.webp"
+              alt="CODe"
+              className="w-8 h-8 rounded-sm object-cover border border-white/15 group-hover:border-[#FF2A2A] transition-colors duration-300"
+            />
             <span className="hidden sm:inline font-bold group-hover:text-[#FF2A2A] transition-colors">
               AHMED ABU BAKAR
             </span>
@@ -350,34 +346,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
           {/* Utility Controls & Full-Screen MENU Trigger */}
           <div className="flex items-center space-x-2 shrink-0">
-            <button
-              onClick={() => {
-                playClick();
-                setSoundEnabled(!soundEnabled);
-              }}
-              onMouseEnter={playHover}
-              className="hidden sm:flex p-2 border border-white/10 hover:border-[#FF2A2A]/60 text-white/50 hover:text-white transition-all rounded-sm bg-[#111114]/70"
-              title="Toggle Telemetry Audio"
-              aria-label="Toggle Sound"
-            >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#22D3EE]" /> : <VolumeX className="w-3.5 h-3.5" />}
-            </button>
-
-            <button
-              onClick={() => {
-                playClick();
-                setShowGrid(!showGrid);
-              }}
-              onMouseEnter={playHover}
-              className={`hidden lg:flex p-2 border transition-all rounded-sm bg-[#111114]/70 ${
-                showGrid ? 'border-white/25 text-white' : 'border-white/10 text-white/40'
-              }`}
-              title="Toggle Grid Overlay"
-              aria-label="Toggle Grid"
-            >
-              <Sliders className="w-3.5 h-3.5" />
-            </button>
-
             <button
               onClick={() => {
                 playClick();

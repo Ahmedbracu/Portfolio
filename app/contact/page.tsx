@@ -31,7 +31,7 @@ export default function ContactPage() {
   const handleSendMail = (e: React.FormEvent) => {
     e.preventDefault();
     playClick();
-    const subject = encodeURIComponent(`[PORTFOLIO INQUIRY] ${scope} — ${name || 'New Client'}`);
+    const subject = encodeURIComponent(`[PORTFOLIO INQUIRY] ${scope}, ${name || 'New Client'}`);
     const body = encodeURIComponent(
       `Name: ${name}\nEmail: ${senderEmail}\nProject Scope: ${scope}\n\n${message}`
     );

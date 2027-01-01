@@ -103,7 +103,7 @@ export default function AboutPage() {
               I am a creative developer with a passion for constructing high-contrast visual interfaces, dark industrial layouts, and lightning-fast web architecture. My work operates at the intersection of editorial art direction and precision frontend software engineering.
             </p>
             <p>
-              Rather than relying on generic AI templates or bloated libraries, I treat every project as a bespoke digital engine—crafted line by line using modern web standards, tactile micro-interactions, clean layout grids, and performance-first codebases.
+              Rather than relying on generic AI templates or bloated libraries, I treat every project as a bespoke digital engine, crafted line by line using modern web standards, tactile micro-interactions, clean layout grids, and performance-first codebases.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 font-mono text-xs">

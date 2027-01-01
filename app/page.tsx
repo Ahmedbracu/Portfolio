@@ -350,7 +350,7 @@ export default function HomePage() {
                     isHighlighted ? 'opacity-100 scale-100' : 'opacity-25 scale-[0.98]'
                   }`}
                 >
-                  <span className="text-[#F5F5F3]">— {line.prefix} </span>
+                  <span className="text-[#F5F5F3]">{line.prefix}, </span>
                   <span className={isHighlighted ? 'text-[#FF2A2A] font-bold' : 'text-[#7A7D85]'}>
                     {line.emphasis}
                   </span>
