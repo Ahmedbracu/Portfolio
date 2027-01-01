@@ -36,12 +36,12 @@ export default function HomePage() {
 
   const { scrollYProgress: manifestoProgress } = useScroll({
     target: manifestoRef,
-    offset: ['start 0.75', 'end 0.65'],
+    offset: ['start 0.85', 'end end'],
   });
 
   useEffect(() => {
     return manifestoProgress.on('change', (v) => {
-      const idx = Math.min(MANIFESTO_LINES.length - 1, Math.floor(v * MANIFESTO_LINES.length));
+      const idx = Math.min(MANIFESTO_LINES.length - 1, Math.floor(v * (MANIFESTO_LINES.length + 0.35)));
       setActiveLine(Math.max(0, idx));
     });
   }, [manifestoProgress]);
