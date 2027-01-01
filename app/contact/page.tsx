@@ -53,11 +53,11 @@ export default function ContactPage() {
             <span className="w-6 h-[1px] bg-[#FF2A2A]" />
             <span>INITIATE COLLABORATION</span>
           </div>
-          <h1 className="font-display text-5xl sm:text-7xl md:text-8xl xl:text-9xl uppercase leading-[0.86] tracking-tight text-[#F5F5F3]">
+          <h1 className="font-display text-5xl sm:text-7xl md:text-8xl xl:text-9xl uppercase leading-[1.02] tracking-tight text-[#F5F5F3]">
             LET&apos;S <span className="text-[#FF2A2A]">TALK.</span>
           </h1>
           <p className="font-sans text-base sm:text-lg text-[#9A9DA6] max-w-2xl mt-5">
-            Currently open for selected client projects, frontend engineering roles, design agency collaborations, and digital product consulting for 2026.
+            Currently open for selected client projects, frontend engineering roles, design agency collaborations, and digital product consulting for 2027.
           </p>
         </motion.div>
 

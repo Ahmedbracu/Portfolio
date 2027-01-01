@@ -457,7 +457,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                       <span className="font-mono text-xs sm:text-sm text-[#7A7D85] group-hover:text-[#FF2A2A] transition-colors">
                         {item.index}
                       </span>
-                      <span className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[0.88] tracking-tight group-hover:translate-x-2 transition-transform duration-200">
+                      <span className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[1.02] tracking-tight group-hover:translate-x-2 transition-transform duration-200">
                         {item.label}
                       </span>
                     </Link>
@@ -480,7 +480,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   <Terminal className="w-3.5 h-3.5" />
                   <span>CONSOLE [⌘K]</span>
                 </button>
-                <span>© 2026</span>
+                <span>© 2027</span>
               </div>
             </div>
           </motion.div>
@@ -496,7 +496,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center space-x-3 uppercase">
             <span className="font-bold text-white">AHMED ABU BAKAR</span>
             <span className="text-[#FF2A2A]">/</span>
-            <span>© 2026 ALL RIGHTS RESERVED</span>
+            <span>© 2027 ALL RIGHTS RESERVED</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">

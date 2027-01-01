@@ -33,6 +33,23 @@ const ParallaxProjectMockup = ({ project }: { project: Project }) => {
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-transparent to-black/25 pointer-events-none" />
+            {/* Video-style Hover Marquee Ribbon + Floating Preview */}
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20">
+              <div className="bg-[#F5F5F3] text-[#0B0B0D] py-1.5 overflow-hidden whitespace-nowrap font-mono text-[10px] font-bold tracking-[0.25em] uppercase shadow-xl">
+                <motion.div
+                  animate={{ x: ['0%', '-50%'] }}
+                  transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+                  className="inline-block"
+                >
+                  {`${project.title} • ${project.title} • ${project.title} • ${project.title} • ${project.title} • ${project.title} • `}
+                </motion.div>
+              </div>
+            </div>
+            <div className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0 z-20 pointer-events-none">
+              <span className="px-3 py-1 bg-[#F5F5F3] text-[#0B0B0D] font-mono text-[10px] font-bold uppercase tracking-[0.18em] shadow-lg">
+                VIEW PROJECT →
+              </span>
+            </div>
             <div className="absolute top-3 right-3 px-2.5 py-1 bg-black/80 backdrop-blur border border-white/15 font-mono text-[9px] text-[#22D3EE] rounded-sm uppercase tracking-[0.2em]">
               LIVE PREVIEW
             </div>
@@ -90,7 +107,7 @@ export default function WorkPage() {
               <span className="w-6 h-[1px] bg-[#FF2A2A]" />
               <span>PRIMARY SYSTEM SHOWCASE</span>
             </div>
-            <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[0.88] tracking-tight text-[#F5F5F3]">
+            <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[1.02] tracking-tight text-[#F5F5F3]">
               SELECTED <span className="text-[#FF2A2A]">WORK</span>
             </h1>
           </div>
@@ -118,7 +135,7 @@ export default function WorkPage() {
                     </div>
 
                     <div>
-                      <h2 className="font-display text-4xl sm:text-5xl md:text-6xl uppercase tracking-tight leading-[0.9] text-white group-hover:text-[#FF2A2A] transition-colors">
+                      <h2 className="font-display text-4xl sm:text-5xl md:text-6xl uppercase tracking-tight leading-[1.02] text-white group-hover:text-[#FF2A2A] transition-colors">
                         {project.title}
                       </h2>
                       <p className="font-mono text-[11px] text-[#7A7D85] mt-2 uppercase tracking-[0.16em]">

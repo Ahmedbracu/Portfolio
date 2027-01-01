@@ -53,7 +53,7 @@ export default function AboutPage() {
             <span className="w-6 h-[1px] bg-[#FF2A2A]" />
             <span>ENGINEER PROFILE & PHILOSOPHY</span>
           </div>
-          <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[0.88] tracking-tight text-[#F5F5F3]">
+          <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[1.02] tracking-tight text-[#F5F5F3]">
             ABOUT <span className="text-[#FF2A2A]">AHMED</span>
           </h1>
         </motion.div>
@@ -66,7 +66,7 @@ export default function AboutPage() {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="font-display text-3xl sm:text-5xl uppercase tracking-tight text-white leading-[0.94]"
+              className="font-display text-3xl sm:text-5xl uppercase tracking-tight text-white leading-[1.04]"
             >
               I BUILD DIGITAL EXPERIENCES WITH A FOCUS ON{' '}
               <span className="text-[#FF2A2A]">DESIGN, INTERACTION</span> AND DETAIL.
@@ -148,17 +148,24 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Interactive Accordions: Operating Principles */}
+        {/* Video-Style Sticky Process / Principles Cards (00:25-00:29) */}
         <div className="pt-12 border-t border-white/10">
           <div className="font-mono text-[11px] text-[#FF2A2A] uppercase tracking-[0.22em] mb-6 flex items-center gap-2">
             <span>// OPERATING PRINCIPLES</span>
           </div>
 
-          <div className="divide-y divide-white/10 border-t border-b border-white/10">
+          <div className="space-y-4">
             {ACCORDION_ITEMS.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
-                <div key={item.code} className="py-4 sm:py-5">
+                <motion.div
+                  key={item.code}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.45, delay: idx * 0.05 }}
+                  className="bg-[#111114] border border-white/10 hover:border-[#FF2A2A]/50 transition-colors p-5 sm:p-7 rounded"
+                >
                   <button
                     onClick={() => {
                       playClick();
@@ -167,12 +174,12 @@ export default function AboutPage() {
                     onMouseEnter={playHover}
                     className="w-full flex items-center justify-between gap-4 text-left group"
                   >
-                    <div className="flex items-baseline gap-4">
-                      <span className="font-mono text-xs text-[#FF2A2A] font-bold">
-                        {item.code}
+                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-5">
+                      <span className="font-display text-3xl sm:text-4xl text-[#FF2A2A] leading-none">
+                        {item.code.replace('+', '')}
                       </span>
                       <span
-                        className={`font-display text-2xl sm:text-3xl uppercase tracking-tight transition-colors ${
+                        className={`font-display text-2xl sm:text-4xl uppercase leading-[1.04] tracking-tight transition-colors ${
                           isOpen ? 'text-[#FF2A2A]' : 'text-white group-hover:text-[#FF2A2A]'
                         }`}
                       >
@@ -195,13 +202,13 @@ export default function AboutPage() {
                         transition={{ duration: 0.25 }}
                         className="overflow-hidden"
                       >
-                        <p className="pt-3 pl-9 sm:pl-11 max-w-3xl font-sans text-sm sm:text-base text-[#9A9DA6] leading-relaxed">
+                        <p className="pt-4 sm:pl-14 max-w-3xl font-sans text-sm sm:text-base text-[#9A9DA6] leading-relaxed">
                           {item.detail}
                         </p>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
               );
             })}
           </div>

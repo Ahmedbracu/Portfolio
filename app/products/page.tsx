@@ -35,7 +35,7 @@ export default function ProductsPage() {
               <span className="w-6 h-[1px] bg-[#FF2A2A]" />
               <span>MOBILE & ACCESSIBILITY PRODUCTS</span>
             </div>
-            <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[0.88] tracking-tight text-[#F5F5F3]">
+            <h1 className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[1.02] tracking-tight text-[#F5F5F3]">
               DIGITAL <span className="text-[#FF2A2A]">PRODUCTS</span>
             </h1>
           </div>

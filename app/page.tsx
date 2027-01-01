@@ -11,26 +11,40 @@ import { PageTransition } from '../components/PageTransition';
 const animaBotAnimation = '/assets/animation.json';
 
 const MANIFESTO_LINES = [
-  { text: 'DESIGNING STRUCTURED INTERFACES.', accent: false },
-  { text: 'WHERE VISUAL SYSTEMS MEET CODE.', accent: false },
-  { text: 'PRECISION FRONTEND ARCHITECTURE.', accent: false },
-  { text: 'BUILT LINE BY LINE FOR SPEED.', accent: true },
+  { prefix: 'DESIGNING STRUCTURED INTERFACES', emphasis: 'BUILT FOR SCALE.' },
+  { prefix: 'WHERE EDITORIAL DIRECTION', emphasis: 'MEETS PRECISION CODE.' },
+  { prefix: 'ZERO GENERIC TEMPLATES', emphasis: 'OR BLOATED LIBRARIES.' },
+  { prefix: 'CRAFTED LINE BY LINE', emphasis: 'FOR REAL-WORLD IMPACT.' },
 ];
 
 export default function HomePage() {
   const { dhakaTime, playClick, playHover, setTerminalOpen, setHistory } = usePortfolio();
   const botRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const manifestoRef = useRef<HTMLElement | null>(null);
   const [cycleIdx, setCycleIdx] = useState(0);
+  const [activeLine, setActiveLine] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
 
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, 60]);
-  const botY = useTransform(scrollYProgress, [0, 1], [0, -45]);
-  const yearY = useTransform(scrollYProgress, [0, 1], [0, 35]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, 50]);
+  const botY = useTransform(scrollYProgress, [0, 1], [0, -40]);
+  const yearY = useTransform(scrollYProgress, [0, 1], [0, 30]);
+
+  const { scrollYProgress: manifestoProgress } = useScroll({
+    target: manifestoRef,
+    offset: ['start 0.75', 'end 0.65'],
+  });
+
+  useEffect(() => {
+    return manifestoProgress.on('change', (v) => {
+      const idx = Math.min(MANIFESTO_LINES.length - 1, Math.floor(v * MANIFESTO_LINES.length));
+      setActiveLine(Math.max(0, idx));
+    });
+  }, [manifestoProgress]);
 
   // Inline media cycling preview
   useEffect(() => {
@@ -107,7 +121,7 @@ export default function HomePage() {
           </div>
         </motion.div>
 
-        {/* Massive Edge-to-Edge Display Lockup + Stacked 20/26 Column */}
+        {/* Massive Display Lockup + Stacked 20/27 Column */}
         <div className="my-auto py-6 sm:py-8 relative">
           {/* Duotone Lighting Split behind Hero */}
           <div
@@ -119,25 +133,14 @@ export default function HomePage() {
             style={{ background: 'radial-gradient(circle, #FF2A2A 0%, transparent 70%)' }}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
-            {/* Left/Center: Massive Condensed Lockup */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+            {/* Left/Center: Display Lockup + Editorial White Card + Cycling Thumbnail */}
             <motion.div style={{ y: titleY }} className="lg:col-span-8">
-              <motion.div
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.45, delay: 0.08 }}
-                className="font-mono text-[11px] tracking-[0.25em] text-[#22D3EE] uppercase mb-3 flex items-center gap-3"
-              >
-                <span>+00</span>
-                <span className="w-8 h-[1px] bg-white/25" />
-                <span className="text-white/70">FRONTEND & EDITORIAL UI</span>
-              </motion.div>
-
               <motion.h1
                 initial={{ opacity: 0, y: 28 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display uppercase text-[4.4rem] xs:text-[5.2rem] sm:text-[7.2rem] md:text-[8.8rem] xl:text-[10rem] leading-[0.84] tracking-tight text-[#F5F5F3] select-none"
+                transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display uppercase text-[4.2rem] xs:text-[5rem] sm:text-[6.8rem] md:text-[8.2rem] xl:text-[9.2rem] leading-[1.03] tracking-tight text-[#F5F5F3] select-none"
               >
                 <span className="block bg-gradient-to-r from-[#E0F7FF] via-[#F5F5F3] to-[#F5F5F3]/85 bg-clip-text text-transparent">
                   AHMED
@@ -150,61 +153,80 @@ export default function HomePage() {
                 </span>
               </motion.h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.26 }}
-                className="mt-6 max-w-xl font-sans text-sm sm:text-base md:text-lg text-[#9A9DA6] leading-relaxed"
-              >
-                I design and build digital experiences where visual systems, dark editorial direction, interaction, and precision software engineering meet.
-              </motion.p>
+              {/* 3-Column Micro-Labels */}
+              <div className="mt-4 mb-7 flex flex-wrap items-center gap-x-8 gap-y-2 font-mono text-[10px] tracking-[0.22em] text-[#7A7D85] uppercase">
+                <span>FRONTEND ENGINEERING</span>
+                <span>EDITORIAL UI/UX</span>
+                <span>DESIGN SYSTEMS</span>
+              </div>
 
-              {/* Inline Media Cycling Preview + Primary CTAs */}
+              {/* Video-style White Editorial Box + Arrow + Cycling Square Preview */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.34 }}
-                className="mt-8 flex flex-wrap items-center gap-4 sm:gap-6"
+                transition={{ duration: 0.55, delay: 0.26 }}
+                className="flex flex-col sm:flex-row items-start sm:items-end gap-5"
               >
-                {/* Cycling Thumbnail Callout */}
+                <div className="bg-[#F5F5F3] text-[#0B0B0D] p-4 sm:p-5 max-w-xs shadow-2xl">
+                  <p className="font-mono text-[11px] sm:text-xs font-bold uppercase leading-relaxed tracking-wide">
+                    DESIGNING STRUCTURED INTERFACES WHERE VISUAL SYSTEMS AND PRECISION SOFTWARE ENGINEERING MEET.
+                  </p>
+                </div>
+
+                {/* Arrow + Inline Cycling Thumbnail */}
                 <Link
                   href="/work"
                   onClick={playClick}
                   onMouseEnter={playHover}
-                  className="group flex items-center gap-3 p-1.5 pr-4 bg-[#111114] border border-white/15 hover:border-[#FF2A2A] transition-all rounded-sm"
+                  className="group flex flex-col items-start gap-2"
                 >
-                  <div className="relative w-12 h-12 overflow-hidden rounded-sm bg-black border border-white/10 shrink-0">
+                  <span className="font-mono text-xs text-white/70 group-hover:text-[#FF2A2A] transition-colors flex items-center gap-2">
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    <span className="text-[10px] tracking-[0.2em] uppercase">
+                      {currentProject.title}
+                    </span>
+                  </span>
+                  <div className="relative w-20 h-20 overflow-hidden bg-black border border-white/20 group-hover:border-[#FF2A2A] transition-colors shadow-xl">
                     <AnimatePresence mode="wait">
                       {currentProject.imageSrc && (
                         <motion.img
                           key={currentProject.id}
                           src={currentProject.imageSrc}
                           alt={currentProject.title}
-                          initial={{ opacity: 0, scale: 1.08 }}
+                          initial={{ opacity: 0, scale: 1.12 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.96 }}
+                          exit={{ opacity: 0, scale: 0.94 }}
                           transition={{ duration: 0.35 }}
                           className="w-full h-full object-cover object-top"
                         />
                       )}
                     </AnimatePresence>
                   </div>
-                  <div className="font-mono text-[11px] leading-tight">
-                    <span className="block text-[#7A7D85] text-[9px] tracking-[0.2em]">
-                      SELECTED WORK
-                    </span>
-                    <span className="text-white font-bold group-hover:text-[#FF2A2A] transition-colors flex items-center gap-1.5">
-                      {currentProject.title}
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </div>
+                </Link>
+              </motion.div>
+
+              {/* Action Buttons */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.36 }}
+                className="mt-8 flex flex-wrap items-center gap-3 font-mono text-xs"
+              >
+                <Link
+                  href="/work"
+                  onClick={playClick}
+                  onMouseEnter={playHover}
+                  className="px-6 py-3.5 bg-[#FF2A2A] text-white font-bold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all flex items-center gap-2 shadow-[0_0_25px_rgba(255,42,42,0.28)]"
+                >
+                  <span>SELECTED WORK</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </Link>
 
                 <Link
                   href="/contact"
                   onClick={playClick}
                   onMouseEnter={playHover}
-                  className="px-6 py-3.5 bg-[#FF2A2A] text-white font-mono text-xs font-bold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all flex items-center gap-2 shadow-[0_0_25px_rgba(255,42,42,0.28)]"
+                  className="px-6 py-3.5 bg-[#141418] border border-white/20 text-white font-bold uppercase tracking-[0.2em] hover:border-[#FF2A2A] hover:text-[#FF2A2A] transition-all flex items-center gap-2"
                 >
                   <span>START PROJECT</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -224,9 +246,8 @@ export default function HomePage() {
               </motion.div>
             </motion.div>
 
-            {/* Right: Stacked 20/26 Column + 3D ANIMA Core */}
-            <div className="lg:col-span-4 flex items-center justify-between lg:justify-end gap-4">
-              {/* Interactive ANIMA Bot with Duotone Glow */}
+            {/* Right: 3D ANIMA Core + Stacked 20/27 Column */}
+            <div className="lg:col-span-4 flex items-center justify-between lg:justify-end gap-5">
               <motion.div
                 style={{ y: botY }}
                 initial={{ opacity: 0, scale: 0.92 }}
@@ -252,23 +273,23 @@ export default function HomePage() {
                 >
                   <Lottie
                     src={animaBotAnimation}
-                    className="w-56 h-56 xl:w-72 xl:h-72 opacity-90 hover:opacity-100 transition-opacity drop-shadow-[0_0_35px_rgba(255,42,42,0.22)]"
+                    className="w-56 h-56 xl:w-68 xl:h-68 opacity-90 hover:opacity-100 transition-opacity drop-shadow-[0_0_35px_rgba(255,42,42,0.22)]"
                     loop={true}
                     autoplay={true}
                   />
                 </div>
               </motion.div>
 
-              {/* Stacked Two-Line Numeric Year Anchor (20 / 26) */}
+              {/* Stacked Two-Line Numeric Year Anchor (20 / 27) */}
               <motion.div
                 style={{ y: yearY }}
                 initial={{ opacity: 0, x: 16 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="hidden md:flex flex-col items-end font-display text-6xl xl:text-7xl leading-[0.82] text-white/15 select-none border-l border-white/10 pl-4"
+                className="hidden md:flex flex-col items-end font-display text-6xl xl:text-7xl leading-[1.02] select-none border-l border-white/10 pl-5"
               >
-                <span className="text-[#22D3EE]/40">20</span>
-                <span className="text-[#FF2A2A]/70">26</span>
+                <span className="text-[#22D3EE]/55">20</span>
+                <span className="text-[#FF2A2A]">27</span>
               </motion.div>
             </div>
           </div>
@@ -301,74 +322,72 @@ export default function HomePage() {
           >
             <span className="text-[#7A7D85] block text-[9px] mb-0.5">STATUS</span>
             <span className="text-[#FF2A2A] font-bold group-hover:text-white transition-colors inline-flex items-center gap-1">
-              AVAILABLE 2026 <ArrowUpRight className="w-3 h-3" />
+              AVAILABLE 2027 <ArrowUpRight className="w-3 h-3" />
             </span>
           </Link>
         </motion.div>
       </section>
 
-      {/* PROGRESSIVE ILLUMINATION EDITORIAL BAND */}
-      <section className="border-t border-white/10 bg-[#08080A] py-20 sm:py-28 px-4 sm:px-6 md:px-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="font-mono text-[11px] tracking-[0.25em] text-[#FF2A2A] uppercase mb-8 flex items-center gap-2">
+      {/* SCROLL-SCRUBBED PROGRESSIVE LINE ILLUMINATION BAND (matching 00:08-00:14) */}
+      <section
+        ref={manifestoRef}
+        className="border-t border-white/10 bg-[#08080A] py-24 sm:py-32 px-4 sm:px-6 md:px-8"
+      >
+        <div className="max-w-5xl mx-auto text-center">
+          <div className="font-mono text-[11px] tracking-[0.25em] text-[#FF2A2A] uppercase mb-10 flex items-center justify-center gap-3">
             <span>+01</span>
-            <span className="w-6 h-[1px] bg-[#FF2A2A]" />
-            <span>THE PHILOSOPHY</span>
+            <span className="w-8 h-[1px] bg-[#FF2A2A]" />
+            <span>THE APPROACH</span>
           </div>
 
-          <div className="space-y-4 sm:space-y-5">
-            {MANIFESTO_LINES.map((line, idx) => (
-              <motion.div
-                key={line.text}
-                initial={{ opacity: 0.18, x: -12 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false, amount: 0.8 }}
-                transition={{ duration: 0.5, delay: idx * 0.06 }}
-                className={`font-display text-3xl sm:text-5xl md:text-6xl uppercase leading-[0.95] tracking-tight ${
-                  line.accent ? 'text-[#FF2A2A]' : 'text-[#F5F5F3]'
-                }`}
-              >
-                {line.text}
-              </motion.div>
-            ))}
+          <div className="space-y-4 sm:space-y-6">
+            {MANIFESTO_LINES.map((line, idx) => {
+              const isHighlighted = idx <= activeLine;
+              return (
+                <div
+                  key={line.prefix}
+                  className={`font-mono text-xs sm:text-sm md:text-base uppercase tracking-[0.16em] transition-all duration-500 ${
+                    isHighlighted ? 'opacity-100 scale-100' : 'opacity-25 scale-[0.98]'
+                  }`}
+                >
+                  <span className="text-[#F5F5F3]">— {line.prefix} </span>
+                  <span className={isHighlighted ? 'text-[#FF2A2A] font-bold' : 'text-[#7A7D85]'}>
+                    {line.emphasis}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Boxed Takeaway */}
+          {/* Boxed Takeaway (matching 00:12-00:14) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.55 }}
-            className="mt-12 p-6 sm:p-8 bg-[#111114] border border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.5 }}
+            className="mt-12 inline-block bg-[#F5F5F3] text-[#0B0B0D] px-6 sm:px-10 py-3.5 sm:py-4 font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] shadow-2xl"
           >
-            <div>
-              <span className="font-mono text-[10px] tracking-[0.25em] text-[#22D3EE] uppercase block mb-2">
-                CORE DIRECTIVE
-              </span>
-              <div className="font-display text-2xl sm:text-4xl uppercase tracking-tight text-white">
-                DESIGN. BUILD. <span className="text-[#FF2A2A]">DEPLOY.</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3 font-mono text-xs">
-              <Link
-                href="/work"
-                onClick={playClick}
-                onMouseEnter={playHover}
-                className="px-5 py-3 bg-white text-black font-bold uppercase tracking-[0.18em] hover:bg-[#FF2A2A] hover:text-white transition-colors"
-              >
-                EXPLORE WORK
-              </Link>
-              <Link
-                href="/about"
-                onClick={playClick}
-                onMouseEnter={playHover}
-                className="px-5 py-3 border border-white/20 text-white font-bold uppercase tracking-[0.18em] hover:border-[#FF2A2A] hover:text-[#FF2A2A] transition-colors"
-              >
-                ABOUT AHMED
-              </Link>
-            </div>
+            DESIGN. BUILD. DEPLOY.
           </motion.div>
+
+          <div className="mt-10 flex flex-wrap justify-center gap-3 font-mono text-xs">
+            <Link
+              href="/work"
+              onClick={playClick}
+              onMouseEnter={playHover}
+              className="px-6 py-3.5 bg-[#FF2A2A] text-white font-bold uppercase tracking-[0.18em] hover:bg-white hover:text-black transition-colors"
+            >
+              VIEW SELECTED WORK
+            </Link>
+            <Link
+              href="/about"
+              onClick={playClick}
+              onMouseEnter={playHover}
+              className="px-6 py-3.5 border border-white/20 text-white font-bold uppercase tracking-[0.18em] hover:border-[#FF2A2A] hover:text-[#FF2A2A] transition-colors"
+            >
+              MORE ABOUT ME
+            </Link>
+          </div>
         </div>
       </section>
     </PageTransition>
