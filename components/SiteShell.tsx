@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { PRIMARY_PROJECTS, TerminalEntry } from '../data/portfolio';
 import { BootSequence } from './BootSequence';
+import { KineticFacade3D } from './KineticFacade3D';
 import { usePortfolio } from './PortfolioContext';
 
 const NAV_ITEMS = [
@@ -203,6 +204,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-[#0B0B0D] text-[#F5F5F3] font-sans selection:bg-[#FF2A2A] selection:text-white relative overflow-x-hidden">
       {booting && <BootSequence onComplete={handleBootComplete} />}
       <AmbientBackdrop />
+      <KineticFacade3D />
 
       {/* Subtle Film Grain Surface Texture */}
       <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.08] film-grain" />
