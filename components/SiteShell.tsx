@@ -7,7 +7,6 @@ import {
   Terminal,
   X,
   ExternalLink,
-  Home,
   ArrowUpRight,
   ArrowUp,
 } from 'lucide-react';
@@ -199,6 +198,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const activeItem = NAV_ITEMS.find((item) => isActive(item.href)) || NAV_ITEMS[0];
+
   const scrollToTop = () => {
     playClick();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -225,7 +226,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </span>
       </div>
 
-      {/* Editorial Top Bar */}
+      {/* Editorial Top Bar (Minimal: Brand + Current Page + Console + MENU) */}
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           scrolled
@@ -239,57 +240,32 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             href="/"
             onClick={playClick}
             onMouseEnter={playHover}
-            className="group flex items-center space-x-2.5 text-[#F5F5F3] font-mono tracking-[0.18em] text-[11px] sm:text-xs uppercase shrink-0"
+            className="group flex items-center space-x-3 text-[#F5F5F3] font-mono tracking-[0.18em] text-[11px] sm:text-xs uppercase shrink-0"
           >
             <img
               src="/assets/Nav Thumbnail/CODe.webp"
               alt="CODe"
               className="w-8 h-8 rounded-sm object-cover border border-white/15 group-hover:border-[#FF2A2A] transition-colors duration-300"
             />
-            <span className="hidden sm:inline font-bold group-hover:text-[#FF2A2A] transition-colors">
+            <span className="font-bold group-hover:text-[#FF2A2A] transition-colors">
               AHMED ABU BAKAR
             </span>
           </Link>
 
-          {/* Desktop Inline Nav with HOME Button & Sliding Active Pill */}
-          <nav className="hidden md:flex items-center space-x-1 font-mono text-[11px] tracking-[0.15em]">
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={playClick}
-                  onMouseEnter={playHover}
-                  className={`relative px-3 py-1.5 rounded-sm transition-colors flex items-center gap-1.5 uppercase ${
-                    active ? 'text-white font-bold' : 'text-[#7A7D85] hover:text-white'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 bg-[#FF2A2A] rounded-sm -z-0 shadow-[0_0_20px_rgba(255,42,42,0.35)]"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {item.href === '/' && <Home className="w-3 h-3" />}
-                    {item.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
+          {/* Right Controls: Active Route Indicator + Console + MENU */}
+          <div className="flex items-center space-x-3 shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-[#7A7D85] uppercase px-2.5 py-1.5 border border-white/10 bg-[#111114]/70 rounded-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF2A2A]" />
+              <span>{activeItem.label}</span>
+            </span>
 
-          {/* Utility Controls & Full-Screen MENU Trigger */}
-          <div className="flex items-center space-x-2 shrink-0">
             <button
               onClick={() => {
                 playClick();
                 setTerminalOpen(true);
               }}
               onMouseEnter={playHover}
-              className="hidden sm:flex p-2 border border-white/10 hover:border-[#FF2A2A]/60 text-white/50 hover:text-[#FF2A2A] transition-all rounded-sm bg-[#111114]/70"
+              className="p-2 border border-white/10 hover:border-[#FF2A2A]/60 text-white/60 hover:text-[#FF2A2A] transition-all rounded-sm bg-[#111114]/70"
               title="Open Command Console (Ctrl+K)"
               aria-label="Open Terminal"
             >
@@ -302,7 +278,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 setMenuOverlayOpen(true);
               }}
               onMouseEnter={playHover}
-              className="px-3.5 py-2 bg-[#141418] border border-white/20 hover:border-[#FF2A2A] hover:bg-[#FF2A2A] text-white font-mono text-[11px] font-bold tracking-[0.2em] uppercase transition-all rounded-sm"
+              className="px-4 py-2 bg-[#141418] border border-white/25 hover:border-[#FF2A2A] hover:bg-[#FF2A2A] text-white font-mono text-[11px] font-bold tracking-[0.22em] uppercase transition-all rounded-sm"
             >
               MENU
             </button>
@@ -317,36 +293,36 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28 }}
-            className="fixed inset-0 z-50 bg-[#0B0B0D]/98 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-10 md:p-14"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 bg-[#0B0B0D]/98 backdrop-blur-2xl flex flex-col justify-between px-6 py-6 sm:px-10 sm:py-8 md:px-14 md:py-10 overflow-y-auto"
           >
             {/* Overlay Top Bar */}
-            <div className="max-w-7xl w-full mx-auto flex items-center justify-between border-b border-white/10 pb-4 font-mono text-xs tracking-[0.2em]">
-              <span className="text-white/50 uppercase">AHMED ABU BAKAR // NAVIGATION</span>
+            <div className="max-w-6xl w-full mx-auto flex items-center justify-between border-b border-white/10 pb-4 font-mono text-xs tracking-[0.2em]">
+              <span className="text-white/60 uppercase">AHMED ABU BAKAR // NAVIGATION</span>
               <button
                 onClick={() => {
                   playClick();
                   setMenuOverlayOpen(false);
                 }}
                 onMouseEnter={playHover}
-                className="flex items-center gap-2 px-3 py-1.5 border border-white/20 hover:border-[#FF2A2A] hover:text-[#FF2A2A] text-white uppercase transition-colors"
+                className="flex items-center gap-2 px-3.5 py-1.5 border border-white/20 hover:border-[#FF2A2A] hover:bg-[#FF2A2A] text-white uppercase transition-colors rounded-sm"
               >
                 <span>CLOSE</span>
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Oversized Centered Display Links */}
-            <nav className="max-w-5xl w-full mx-auto my-auto flex flex-col items-center justify-center space-y-2 sm:space-y-3">
+            {/* Organized Grid of Navigation Options fitting cleanly within viewport */}
+            <nav className="max-w-6xl w-full mx-auto my-auto py-6 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2 sm:gap-y-4">
               {NAV_ITEMS.map((item, idx) => {
                 const active = isActive(item.href);
                 return (
                   <motion.div
                     key={item.href}
-                    initial={{ opacity: 0, y: 24 }}
+                    initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full flex justify-center"
+                    transition={{ duration: 0.3, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    className="border-b border-white/10 pb-3 sm:pb-4"
                   >
                     <Link
                       href={item.href}
@@ -355,16 +331,26 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                         setMenuOverlayOpen(false);
                       }}
                       onMouseEnter={playHover}
-                      className={`group flex items-baseline gap-4 transition-all duration-200 ${
+                      className={`group flex items-center justify-between gap-4 transition-colors duration-200 ${
                         active ? 'text-[#FF2A2A]' : 'text-[#F5F5F3] hover:text-[#FF2A2A]'
                       }`}
                     >
-                      <span className="font-mono text-xs sm:text-sm text-[#7A7D85] group-hover:text-[#FF2A2A] transition-colors">
-                        {item.index}
-                      </span>
-                      <span className="font-display text-5xl sm:text-7xl md:text-8xl uppercase leading-[1.02] tracking-tight group-hover:translate-x-2 transition-transform duration-200">
-                        {item.label}
-                      </span>
+                      <div className="flex items-baseline gap-4">
+                        <span className="font-mono text-xs sm:text-sm text-[#7A7D85] group-hover:text-[#FF2A2A] transition-colors">
+                          {item.index}
+                        </span>
+                        <span className="font-display text-4xl sm:text-5xl lg:text-6xl uppercase leading-[1.02] tracking-tight group-hover:translate-x-2 transition-transform duration-200">
+                          {item.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em]">
+                        {active && (
+                          <span className="px-2 py-0.5 bg-[#FF2A2A] text-white font-bold rounded-sm">
+                            ACTIVE
+                          </span>
+                        )}
+                        <ArrowUpRight className="w-5 h-5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                      </div>
                     </Link>
                   </motion.div>
                 );
@@ -372,9 +358,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </nav>
 
             {/* Overlay Footer */}
-            <div className="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 font-mono text-[11px] text-white/40 uppercase tracking-[0.18em]">
+            <div className="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 font-mono text-[11px] text-white/45 uppercase tracking-[0.18em]">
               <span>DHAKA, BANGLADESH // UTC+6</span>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-5">
                 <button
                   onClick={() => {
                     setMenuOverlayOpen(false);
