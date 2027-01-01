@@ -78,12 +78,12 @@ export function KineticFacade3D() {
       canvas.style.height = `${height}px`;
 
       modules = [];
-      const cols = Math.ceil(width / (SIZE * 0.5)) + 6;
-      const rows = Math.ceil(height / H) + 6;
+      const cols = Math.ceil(width / (SIZE * 0.5)) + 10;
+      const rows = Math.ceil(height / H) + 10;
       const aScale = Math.min(width, height) * 0.42;
 
-      for (let r = -3; r < rows; r++) {
-        for (let c = -3; c < cols; c++) {
+      for (let r = -5; r < rows; r++) {
+        for (let c = -5; c < cols; c++) {
           const up = (r + c) % 2 === 0;
           const cx = c * (SIZE * 0.5);
           const cy = r * H + (up ? H * 0.66 : H * 0.34);
@@ -124,29 +124,16 @@ export function KineticFacade3D() {
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const project = (x: number, y: number, z: number, camX: number, camY: number) => {
+    // Fixed wall projection: no global camera tilt so the wall stays anchored edge-to-edge
+    const project = (x: number, y: number, z: number) => {
       const fov = 950;
       const dx = x - width * 0.5;
       const dy = y - height * 0.5;
-
-      const rotY = camX * 0.14;
-      const rotX = -camY * 0.11;
-
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX);
-      const sinX = Math.sin(rotX);
-
-      const x1 = dx * cosY - z * sinY;
-      const z1 = dx * sinY + z * cosY;
-      const y2 = dy * cosX - z1 * sinX;
-      const z2 = dy * sinX + z1 * cosX;
-
-      const scale = fov / (fov + z2 + 220);
+      const scale = fov / (fov + z + 140);
       return {
-        x: width * 0.5 + x1 * scale,
-        y: height * 0.5 + y2 * scale,
-        z: z2,
+        x: width * 0.5 + dx * scale,
+        y: height * 0.5 + dy * scale,
+        z,
       };
     };
 
@@ -166,25 +153,22 @@ export function KineticFacade3D() {
       const lLen = Math.hypot(lx, ly, lz);
       const light = { x: lx / lLen, y: ly / lLen, z: lz / lLen };
 
-      const shiftX = -mouseX * 22;
-      const shiftY = -mouseY * 18 - ((scrollY * 0.12) % H);
-
       const mScreenX = (mouseX * 0.5 + 0.5) * width;
       const mScreenY = (mouseY * 0.5 + 0.5) * height;
 
       for (let i = 0; i < modules.length; i++) {
         const m = modules[i];
-        const bx = m.cx + shiftX;
-        const by = m.cy + shiftY;
+        const bx = m.cx;
+        const by = m.cy;
 
-        if (bx < -SIZE * 1.5 || bx > width + SIZE * 1.5 || by < -SIZE * 1.5 || by > height + SIZE * 1.5) {
+        if (bx < -SIZE * 2 || bx > width + SIZE * 2 || by < -SIZE * 2 || by > height + SIZE * 2) {
           continue;
         }
 
         const distMouse = Math.hypot(bx - mScreenX, by - mScreenY);
         const proximity = Math.max(0, 1 - distMouse / 320);
 
-        // Continuous 3D spin + mouse/scroll spin boost
+        // Continuous 3D spin + mouse/scroll spin boost on each individual pyramid
         const spinAngle =
           t * m.spinSpeed +
           m.phase +
@@ -222,15 +206,15 @@ export function KineticFacade3D() {
           z: 0,
         };
         const apex = {
-          x: bx + mouseX * 10 - (bx - mScreenX) * 0.03 * proximity,
-          y: by + mouseY * 10 - (by - mScreenY) * 0.03 * proximity,
+          x: bx + mouseX * 14 - (bx - mScreenX) * 0.04 * proximity,
+          y: by + mouseY * 14 - (by - mScreenY) * 0.04 * proximity,
           z: apexZ,
         };
 
-        const p0 = project(v0.x, v0.y, v0.z, mouseX, mouseY);
-        const p1 = project(v1.x, v1.y, v1.z, mouseX, mouseY);
-        const p2 = project(v2.x, v2.y, v2.z, mouseX, mouseY);
-        const pa = project(apex.x, apex.y, apex.z, mouseX, mouseY);
+        const p0 = project(v0.x, v0.y, v0.z);
+        const p1 = project(v1.x, v1.y, v1.z);
+        const p2 = project(v2.x, v2.y, v2.z);
+        const pa = project(apex.x, apex.y, apex.z);
 
         const faces: [
           { x: number; y: number; z: number },
