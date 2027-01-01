@@ -7,7 +7,40 @@ interface ModuleNode {
   up: boolean;
   openFactor: number;
   phase: number;
+  spinSpeed: number;
   perforated: boolean;
+}
+
+/**
+ * Checks if a normalized point (nx, ny) in [-1, 1] falls inside the
+ * stylized stepped geometric "A" cutout (with hollow inner triangle).
+ */
+function isInsideSteppedA(nx: number, ny: number): boolean {
+  // Overall bounds of the "A"
+  if (ny < -0.78 || ny > 0.72) return false;
+
+  const t = (ny + 0.78) / 1.5; // 0 at top apex, 1 at bottom feet
+  const ax = Math.abs(nx);
+
+  // Outer stepped silhouette of the "A"
+  let outerHalfWidth = 0.04 + t * 0.56;
+  if (t > 0.35 && t <= 0.62) outerHalfWidth += 0.04; // mid-step
+  if (t > 0.62 && t <= 0.82) outerHalfWidth += 0.07; // lower-step
+  if (t > 0.82) outerHalfWidth += 0.11; // flared feet
+
+  if (ax > outerHalfWidth) return false;
+
+  // Bottom arch cutout between the two legs
+  if (ny > 0.32 && ax < 0.24) return false;
+
+  // Inner triangular hole of the "A" (filled back in as solid wall island)
+  if (ny > -0.32 && ny < 0.14) {
+    const innerT = (ny + 0.32) / 0.46;
+    const innerHalfWidth = 0.02 + innerT * 0.16;
+    if (ax < innerHalfWidth) return false;
+  }
+
+  return true;
 }
 
 export function KineticFacade3D() {
@@ -24,7 +57,6 @@ export function KineticFacade3D() {
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Target & smoothed interaction state
     let targetMouseX = 0;
     let targetMouseY = 0;
     let mouseX = 0;
@@ -32,7 +64,7 @@ export function KineticFacade3D() {
     let targetScrollY = window.scrollY;
     let scrollY = window.scrollY;
 
-    const SIZE = 92; // Triangle edge length
+    const SIZE = 78;
     const H = (SIZE * Math.sqrt(3)) / 2;
     let modules: ModuleNode[] = [];
 
@@ -48,6 +80,7 @@ export function KineticFacade3D() {
       modules = [];
       const cols = Math.ceil(width / (SIZE * 0.5)) + 6;
       const rows = Math.ceil(height / H) + 6;
+      const aScale = Math.min(width, height) * 0.42;
 
       for (let r = -3; r < rows; r++) {
         for (let c = -3; c < cols; c++) {
@@ -55,19 +88,22 @@ export function KineticFacade3D() {
           const cx = c * (SIZE * 0.5);
           const cy = r * H + (up ? H * 0.66 : H * 0.34);
 
-          // Deterministic organic openings like the architectural facade photo
+          // Leave the stylized "A" cutout empty in the center of the wall
+          const nx = (cx - width * 0.5) / aScale;
+          const ny = (cy - height * 0.5) / aScale;
+          if (isInsideSteppedA(nx, ny)) continue;
+
           const hash = Math.sin(r * 12.9898 + c * 78.233) * 43758.5453;
           const frac = hash - Math.floor(hash);
-          const waveGap = Math.sin(c * 0.28 + r * 0.22) * 0.5 + 0.5;
-          if (frac < 0.16 || (waveGap > 0.82 && frac < 0.45)) continue;
 
           modules.push({
             cx,
             cy,
             up,
-            openFactor: 0.45 + (frac * 0.55),
-            phase: (r * 0.35 + c * 0.25),
-            perforated: frac > 0.52,
+            openFactor: 0.6 + frac * 0.4,
+            phase: r * 0.4 + c * 0.3,
+            spinSpeed: (frac > 0.5 ? 1 : -1) * (0.35 + frac * 0.45),
+            perforated: frac > 0.48,
           });
         }
       }
@@ -93,7 +129,6 @@ export function KineticFacade3D() {
       const dx = x - width * 0.5;
       const dy = y - height * 0.5;
 
-      // Subtle 3D camera rotation from mouse + scroll
       const rotY = camX * 0.14;
       const rotX = -camY * 0.11;
 
@@ -102,7 +137,6 @@ export function KineticFacade3D() {
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
 
-      // Rotate around Y then X
       const x1 = dx * cosY - z * sinY;
       const z1 = dx * sinY + z * cosY;
       const y2 = dy * cosX - z1 * sinX;
@@ -126,15 +160,14 @@ export function KineticFacade3D() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      // Directional light shifts with mouse
-      const lx = -0.55 + mouseX * 0.5;
-      const ly = -0.45 + mouseY * 0.5;
+      const lx = -0.5 + mouseX * 0.55;
+      const ly = -0.45 + mouseY * 0.55;
       const lz = 0.72;
       const lLen = Math.hypot(lx, ly, lz);
       const light = { x: lx / lLen, y: ly / lLen, z: lz / lLen };
 
-      const shiftX = -mouseX * 26;
-      const shiftY = -mouseY * 22 - ((scrollY * 0.18) % H);
+      const shiftX = -mouseX * 22;
+      const shiftY = -mouseY * 18 - ((scrollY * 0.12) % H);
 
       const mScreenX = (mouseX * 0.5 + 0.5) * width;
       const mScreenY = (mouseY * 0.5 + 0.5) * height;
@@ -144,7 +177,6 @@ export function KineticFacade3D() {
         const bx = m.cx + shiftX;
         const by = m.cy + shiftY;
 
-        // Skip off-screen modules
         if (bx < -SIZE * 1.5 || bx > width + SIZE * 1.5 || by < -SIZE * 1.5 || by > height + SIZE * 1.5) {
           continue;
         }
@@ -152,26 +184,62 @@ export function KineticFacade3D() {
         const distMouse = Math.hypot(bx - mScreenX, by - mScreenY);
         const proximity = Math.max(0, 1 - distMouse / 320);
 
-        const breath = Math.sin(t * 0.9 + m.phase + scrollY * 0.004) * 10;
-        const apexZ = (38 + breath + proximity * 42) * m.openFactor;
-        const apexOffsetX = (bx - mScreenX) * -0.04 * proximity + mouseX * 10;
-        const apexOffsetY = (by - mScreenY) * -0.04 * proximity + mouseY * 10;
+        // Continuous 3D spin + mouse/scroll spin boost
+        const spinAngle =
+          t * m.spinSpeed +
+          m.phase +
+          (mouseX + mouseY) * 1.15 +
+          scrollY * 0.004 +
+          proximity * 1.4;
+        const cosS = Math.cos(spinAngle);
+        const sinS = Math.sin(spinAngle);
 
-        // 3 base vertices of the triangle
-        const rTop = m.up ? -H * 0.66 : H * 0.66;
-        const rBot = m.up ? H * 0.34 : -H * 0.34;
+        const breath = Math.sin(t * 1.1 + m.phase) * 9;
+        const apexZ = (36 + breath + proximity * 42) * m.openFactor;
 
-        const v0 = { x: bx, y: by + rTop, z: 0 };
-        const v1 = { x: bx + SIZE * 0.5, y: by + rBot, z: 0 };
-        const v2 = { x: bx - SIZE * 0.5, y: by + rBot, z: 0 };
-        const apex = { x: bx + apexOffsetX, y: by + apexOffsetY, z: apexZ };
+        // Local 2D base vertices around (0,0) rotated by spinAngle
+        const rTop = m.up ? -H * 0.58 : H * 0.58;
+        const rBot = m.up ? H * 0.32 : -H * 0.32;
+        const localBase = [
+          { x: 0, y: rTop },
+          { x: SIZE * 0.46, y: rBot },
+          { x: -SIZE * 0.46, y: rBot },
+        ];
+
+        const v0 = {
+          x: bx + (localBase[0].x * cosS - localBase[0].y * sinS),
+          y: by + (localBase[0].x * sinS + localBase[0].y * cosS),
+          z: 0,
+        };
+        const v1 = {
+          x: bx + (localBase[1].x * cosS - localBase[1].y * sinS),
+          y: by + (localBase[1].x * sinS + localBase[1].y * cosS),
+          z: 0,
+        };
+        const v2 = {
+          x: bx + (localBase[2].x * cosS - localBase[2].y * sinS),
+          y: by + (localBase[2].x * sinS + localBase[2].y * cosS),
+          z: 0,
+        };
+        const apex = {
+          x: bx + mouseX * 10 - (bx - mScreenX) * 0.03 * proximity,
+          y: by + mouseY * 10 - (by - mScreenY) * 0.03 * proximity,
+          z: apexZ,
+        };
 
         const p0 = project(v0.x, v0.y, v0.z, mouseX, mouseY);
         const p1 = project(v1.x, v1.y, v1.z, mouseX, mouseY);
         const p2 = project(v2.x, v2.y, v2.z, mouseX, mouseY);
         const pa = project(apex.x, apex.y, apex.z, mouseX, mouseY);
 
-        const faces: [{ x: number; y: number; z: number }, { x: number; y: number; z: number }, { x: number; y: number; z: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }][] = [
+        const faces: [
+          { x: number; y: number; z: number },
+          { x: number; y: number; z: number },
+          { x: number; y: number; z: number },
+          { x: number; y: number },
+          { x: number; y: number },
+          { x: number; y: number }
+        ][] = [
           [v0, v1, apex, p0, p1, pa],
           [v1, v2, apex, p1, p2, pa],
           [v2, v0, apex, p2, p0, pa],
@@ -180,7 +248,6 @@ export function KineticFacade3D() {
         for (let f = 0; f < 3; f++) {
           const [a3, b3, c3, a2, b2, c2] = faces[f];
 
-          // 3D face normal
           const ux = b3.x - a3.x;
           const uy = b3.y - a3.y;
           const uz = b3.z - a3.z;
@@ -201,14 +268,13 @@ export function KineticFacade3D() {
           ny /= nLen;
           nz /= nLen;
 
-          const dot = Math.max(0.08, nx * light.x + ny * light.y + nz * light.z);
+          const dot = Math.max(0.1, nx * light.x + ny * light.y + nz * light.z);
 
-          // Subtle duotone metallic tinting (cyan left, crimson right near cursor)
           const horizBias = bx / width;
-          const rCol = Math.round(28 + dot * 52 + proximity * 45 * horizBias);
-          const gCol = Math.round(30 + dot * 50 + proximity * 22 * (1 - horizBias));
-          const bCol = Math.round(34 + dot * 54 + proximity * 35 * (1 - horizBias));
-          const alpha = 0.24 + dot * 0.14 + proximity * 0.12;
+          const rCol = Math.round(28 + dot * 54 + proximity * 45 * horizBias);
+          const gCol = Math.round(30 + dot * 52 + proximity * 22 * (1 - horizBias));
+          const bCol = Math.round(34 + dot * 56 + proximity * 35 * (1 - horizBias));
+          const alpha = 0.25 + dot * 0.14 + proximity * 0.12;
 
           ctx.beginPath();
           ctx.moveTo(a2.x, a2.y);
@@ -219,17 +285,16 @@ export function KineticFacade3D() {
           ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
           ctx.fill();
 
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.045 + proximity * 0.08).toFixed(3)})`;
-          ctx.lineWidth = 0.8;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.05 + proximity * 0.08).toFixed(3)})`;
+          ctx.lineWidth = 0.75;
           ctx.stroke();
 
-          // Subtle perforated dot accent on shaded faces
           if (m.perforated && f === 1) {
             const cx2 = (a2.x + b2.x + c2.x) / 3;
             const cy2 = (a2.y + b2.y + c2.y) / 3;
             ctx.fillStyle = 'rgba(11, 11, 13, 0.55)';
             ctx.beginPath();
-            ctx.arc(cx2, cy2, 1.4, 0, Math.PI * 2);
+            ctx.arc(cx2, cy2, 1.3, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -251,7 +316,7 @@ export function KineticFacade3D() {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0 opacity-80"
+      className="fixed inset-0 pointer-events-none z-0 opacity-85"
       aria-hidden="true"
     />
   );

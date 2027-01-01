@@ -30,8 +30,8 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [dhakaTime, setDhakaTime] = useState('');
   const [systemStatus, setSystemStatus] = useState<'ONLINE' | 'SYNCING'>('ONLINE');
   const [history, setHistory] = useState<TerminalEntry[]>([
-    { type: 'sys', text: 'AHMED ABU BAKAR // SYSTEM CONSOLE v2026.08' },
-    { type: 'sys', text: 'Type "help" to list all available system diagnostics.' }
+    { type: 'sys', text: 'AHMED ABU BAKAR // SYSTEM CONSOLE v2027.01' },
+    { type: 'sys', text: 'Type "help" or click a command below to navigate.' }
   ]);
 
   useEffect(() => {

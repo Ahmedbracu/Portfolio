@@ -109,84 +109,88 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     }
   }, [history]);
 
+  const runCommand = (rawInput: string) => {
+    const raw = rawInput.trim();
+    const cmd = raw.toLowerCase();
+    if (!cmd) return;
+
+    const newHistory: TerminalEntry[] = [...history, { type: 'user', text: `> ${raw}` }];
+
+    if (cmd.startsWith('goto ')) {
+      const target = cmd.replace('goto ', '').trim();
+      const match = NAV_ITEMS.find(
+        (n) =>
+          n.label.toLowerCase() === target ||
+          n.href === `/${target}` ||
+          (target === 'home' && n.href === '/')
+      );
+      if (match) {
+        newHistory.push({ type: 'sys', text: `NAVIGATING TO ${match.label} (${match.href})...` });
+        setHistory(newHistory);
+        setCommandInput('');
+        router.push(match.href);
+        setTimeout(() => setTerminalOpen(false), 350);
+        return;
+      } else {
+        newHistory.push({
+          type: 'error',
+          text: `Unknown route "${target}". Try: home, work, products, about, capabilities, contact.`,
+        });
+      }
+    } else {
+      switch (cmd) {
+        case 'help':
+          newHistory.push({
+            type: 'sys',
+            text: 'AVAILABLE COMMANDS:\n  goto <page>  Navigate (home, work, products, about, capabilities, contact)\n  projects     List primary web systems\n  skills       Display technical capabilities\n  contact      Output communication protocols\n  about        Output engineer background\n  clear        Clear system terminal output',
+          });
+          break;
+        case 'projects':
+          PRIMARY_PROJECTS.forEach((p) => {
+            newHistory.push({
+              type: 'sys',
+              text: `[${p.number}] ${p.title} (${p.year}) | ${p.category}\n    URL: ${p.href}`,
+            });
+          });
+          break;
+        case 'skills':
+          newHistory.push({
+            type: 'sys',
+            text: 'CORE STACK: React, Next.js, TypeScript, Tailwind CSS, REST, Framer Motion, Vercel Pipelines, Web Graphics.',
+          });
+          break;
+        case 'contact':
+          newHistory.push({
+            type: 'sys',
+            text: 'EMAIL: ahmedabubakar.official@gmail.com\nBEHANCE: https://www.behance.net/ahmedabubakar16\nGITHUB: https://github.com/ahmedabubakar16',
+          });
+          break;
+        case 'about':
+          newHistory.push({
+            type: 'sys',
+            text: 'AHMED ABU BAKAR // Creative Developer based in Dhaka, Bangladesh (2027).',
+          });
+          break;
+        case 'clear':
+          setHistory([]);
+          setCommandInput('');
+          return;
+        default:
+          newHistory.push({
+            type: 'error',
+            text: `Command not recognized: "${cmd}". Type "help" for valid diagnostics.`,
+          });
+      }
+    }
+
+    setHistory(newHistory);
+    setCommandInput('');
+  };
+
   const handleCommand = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const raw = commandInput.trim();
-      const cmd = raw.toLowerCase();
-      if (!cmd) return;
-
-      const newHistory: TerminalEntry[] = [...history, { type: 'user', text: `> ${raw}` }];
-
-      if (cmd.startsWith('goto ')) {
-        const target = cmd.replace('goto ', '').trim();
-        const match = NAV_ITEMS.find(
-          (n) =>
-            n.label.toLowerCase() === target ||
-            n.href === `/${target}` ||
-            (target === 'home' && n.href === '/')
-        );
-        if (match) {
-          newHistory.push({ type: 'sys', text: `NAVIGATING TO ${match.label} (${match.href})...` });
-          setHistory(newHistory);
-          setCommandInput('');
-          router.push(match.href);
-          setTimeout(() => setTerminalOpen(false), 350);
-          return;
-        } else {
-          newHistory.push({
-            type: 'error',
-            text: `Unknown route "${target}". Try: home, work, products, about, capabilities, contact.`,
-          });
-        }
-      } else {
-        switch (cmd) {
-          case 'help':
-            newHistory.push({
-              type: 'sys',
-              text: 'AVAILABLE COMMANDS:\n  goto <page> - Navigate (home, work, products, about, capabilities, contact)\n  projects    - List primary web systems\n  skills      - Display technical capabilities\n  contact     - Output communication protocols\n  about       - Output engineer background\n  clear       - Clear system terminal output',
-            });
-            break;
-          case 'projects':
-            PRIMARY_PROJECTS.forEach((p) => {
-              newHistory.push({
-                type: 'sys',
-                text: `[${p.number}] ${p.title} (${p.year}) - ${p.category}\n    URL: ${p.href}`,
-              });
-            });
-            break;
-          case 'skills':
-            newHistory.push({
-              type: 'sys',
-              text: 'CORE STACK: React, Next.js, TypeScript, Tailwind CSS, REST, Framer Motion, Vercel Pipelines, Web Graphics.',
-            });
-            break;
-          case 'contact':
-            newHistory.push({
-              type: 'sys',
-              text: 'EMAIL: ahmedabubakar.official@gmail.com\nBEHANCE: https://www.behance.net/ahmedabubakar16\nGITHUB: https://github.com/ahmedabubakar16',
-            });
-            break;
-          case 'about':
-            newHistory.push({
-              type: 'sys',
-              text: 'AHMED ABU BAKAR // Creative Developer based in Dhaka, Bangladesh.',
-            });
-            break;
-          case 'clear':
-            setHistory([]);
-            setCommandInput('');
-            return;
-          default:
-            newHistory.push({
-              type: 'error',
-              text: `Command not recognized: "${cmd}". Type "help" for valid diagnostics.`,
-            });
-        }
-      }
-
-      setHistory(newHistory);
-      setCommandInput('');
+      runCommand(commandInput);
     }
   };
 
@@ -541,7 +545,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <div className="p-3 bg-[#141418] border-b border-white/10 flex items-center justify-between text-white/70">
                 <div className="flex items-center space-x-2">
                   <Terminal className="w-4 h-4 text-[#FF2A2A]" />
-                  <span className="font-bold text-white text-xs">SYSTEM COMMAND CONSOLE</span>
+                  <span className="font-bold text-white text-xs">SYSTEM COMMAND CONSOLE // v2027</span>
                 </div>
                 <button
                   onClick={() => setTerminalOpen(false)}
@@ -549,6 +553,21 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 >
                   <X className="w-4 h-4" />
                 </button>
+              </div>
+
+              <div className="px-4 py-2 bg-[#0E0E11] border-b border-white/10 flex flex-wrap gap-1.5">
+                {['help', 'goto work', 'projects', 'skills', 'contact', 'clear'].map((cmd) => (
+                  <button
+                    key={cmd}
+                    onClick={() => {
+                      playClick();
+                      runCommand(cmd);
+                    }}
+                    className="px-2 py-0.5 bg-[#141418] border border-white/10 hover:border-[#FF2A2A] text-[10px] text-white/70 hover:text-[#FF2A2A] transition-colors rounded-sm"
+                  >
+                    {cmd}
+                  </button>
+                ))}
               </div>
 
               <div className="p-4 h-64 sm:h-80 overflow-y-auto space-y-2 text-white/80">
